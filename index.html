@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Ladder</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--dim:#8b949e;--blue:#58a6ff;--green:#3fb950;--red:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}
+a{color:var(--blue);text-decoration:none}
+nav{display:flex;gap:20px;padding:12px 20px;border-bottom:1px solid var(--line)}
+main{padding:20px;max-width:1300px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;color:var(--text)}
+progress{width:100%;accent-color:var(--green)}
+.row{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.split>*{min-width:0}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}}
+pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;white-space:pre-wrap}
+button,select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+#editor{height:380px;border:1px solid var(--line);margin:10px 0}
+#editor textarea{width:100%;height:100%;background:var(--card);color:var(--text);border:0;font:14px monospace;padding:10px}
+.ok{color:var(--green)}.bad{color:var(--red)}.dim{color:var(--dim)}
+details{margin:8px 0}
+table{border-collapse:collapse}td,th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+</style>
+</head>
+<body>
+<nav><strong>DSA Ladder</strong><a href="#start">Start here</a><a href="#roadmap">Roadmap</a><a href="#learn">Learn</a></nav>
+<main id="app"><h1>DSA Ladder</h1><p>Loading the roadmap… If this stays here, check that questions.js is in the same folder as index.html and refresh.</p></main>
+<script src="questions.js?v=120"></script>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script>
+const app = document.getElementById('app');
+if (typeof QUESTIONS === 'undefined' || typeof LESSONS === 'undefined' || typeof COURSE === 'undefined') {
+  app.innerHTML = '<h1>Question bank could not load</h1><p>Check that questions.js is in the same folder as index.html, then refresh.</p>';
+  throw new Error('Question bank missing');
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const load = (k, d) => { try { return localStorage.getItem('dsa120-v1:' + k) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('dsa120-v1:' + k, v); } catch {} };
+const solved = () => JSON.parse(load('solved', '[]'));
+let editor = null;
+
+function start() {
+  app.innerHTML = `<h1>Start here: zero programming experience</h1>
+  <p>Use Python 3 throughout this course. Read each example, predict its output, then try it in the editor below.</p>
+  <h2>1. Print and store values</h2><p><code>print()</code> displays a value. A variable is a name for a value. Integers are whole numbers; strings are text in quotes.</p>
+  <pre>name = "Alex"
+age = 19
+print(name)
+print(age + 1)</pre><p>Output: Alex, then 20 on the next line.</p>
+  <h2>2. Read input</h2><p><code>input()</code> reads a line as text. Convert it with <code>int()</code> to do integer arithmetic.</p>
+  <pre>n = int(input())
+print(n + 1)</pre><p>Input 4 gives output 5.</p>
+  <h2>3. Make a decision</h2><p>Indent the lines belonging to an <code>if</code> or <code>else</code> block. <code>%</code> gives the remainder; <code>==</code> checks equality.</p>
+  <pre>n = int(input())
+if n % 2 == 0:
+    print("Even")
+else:
+    print("Odd")</pre>
+  <h2>4. Repeat with loops</h2><p>A loop visits each value. The stop value in <code>range</code> is excluded.</p>
+  <pre>total = 0
+for i in range(1, 6):
+    total += i
+print(total)</pre><p>Output: 15. The total changes from 0 to 1, 3, 6, 10 and 15.</p>
+  <h2>5. Lists and indexing</h2><p>A list holds values in order. Index 0 is the first item; <code>len</code> gives the length.</p>
+  <pre>a = [3, 8, 2]
+print(a[0])
+print(len(a))</pre>
+  <h2>6. Functions</h2><p>A function is a reusable block. <code>return</code> sends a result back to the caller.</p>
+  <pre>def double(x):
+    return x * 2
+print(double(4))</pre>
+  <h2>7. Read a line of numbers</h2><p><code>split()</code> separates words, <code>map(int, ...)</code> converts them, and <code>list()</code> stores them.</p>
+  <pre>a = list(map(int, input().split()))
+print(sum(a))</pre><p>Input: <code>2 3</code>. Output: <code>5</code>.</p>
+  <h2>Try it yourself</h2><p>Change the example or write your own code. Enter input below.</p>
+  <textarea id="startcode" aria-label="Python code" style="width:100%;height:140px;background:var(--card);color:var(--text)">a = list(map(int, input().split()))
+print(sum(a))</textarea>
+  <p>Program input</p><textarea id="startin" aria-label="Program input" style="width:100%;height:60px;background:var(--card);color:var(--text)">2 3</textarea>
+  <button id="startrun">Run code</button><pre id="startout" aria-live="polite"></pre>
+  <p><a class="card" href="#lesson-1">Begin Level 1 lesson →</a></p><p><a href="#roadmap">Open the full roadmap →</a></p>`;
+  document.getElementById('startrun').onclick = async () => {
+    const btn = document.getElementById('startrun'), out = document.getElementById('startout');
+    btn.disabled = true; out.textContent = 'Running…';
+    try { const r = await runPython(document.getElementById('startcode').value, document.getElementById('startin').value); out.textContent = r.err || r.out || '(No output)'; }
+    catch(e) { out.textContent = String(e); } finally { btn.disabled = false; }
+  };
+}
+function roadmap() {
+  let html = '<h1>40 days · 120 questions</h1><p><a href="#start">New to coding? Start here →</a></p><p class="dim">Start with the lesson in each level, then solve its three problems.</p><div class="grid">';
+  for (let n = 1; n <= 40; n++) {
+    const qs = QUESTIONS.filter(q => q.level === n);
+    const done = qs.filter(q => solved().includes(q.id)).length;
+    const tier = qs[0]?.type || '';
+    html += `<a class="card" href="#lesson-${n}"><b>Day ${n}</b><div class="dim">${tier}</div>
+      <progress max="3" value="${done}"></progress>${done}/3 solved<div class="dim">${qs.length} added</div></a>`;
+  }
+  app.innerHTML = html + '</div>';
+}
+
+function lesson(n) {
+  const item = COURSE[n-1], qs = QUESTIONS.filter(q => q.level === n);
+  if (!item || !qs.length) { app.innerHTML = '<p>Level not found.</p>'; return; }
+  const done = qs.filter(q => solved().includes(q.id)).length;
+  app.innerHTML = `<p><a href="#roadmap">Roadmap</a> / <a href="#level-${n}">Day ${n} practice</a></p>
+  <h1>Day ${n}: ${esc(qs[0].type)}</h1>
+  <h2>1. Understand the idea</h2><p>${esc(item.concept)}</p>
+  <h2>2. Walk through an example</h2><p>${esc(item.walk)}</p>
+  <h2>3. Study the Python example</h2><p>Read the code line by line. Predict the result before running it.</p>
+  <pre>${esc(item.code)}</pre><button id="trydemo">Try this example</button>
+  <div id="demo" hidden><p>Edit the code and enter input in the format used by the example.</p><textarea id="democode" aria-label="Example code" spellcheck="false" style="width:100%;height:240px;background:var(--card);color:var(--text)"></textarea><p>Program input</p><textarea id="demoin" aria-label="Program input" style="width:100%;height:65px;background:var(--card);color:var(--text)"></textarea><button id="demorun">Run example</button><pre id="demoout" aria-live="polite"></pre></div>
+  <h2>4. Complexity</h2><p>${esc(item.complexity)}</p>
+  <h2>5. Practice</h2><p>${done}/3 problems solved. Try each before opening its hints and solution.</p>
+  <p><a class="card" href="#level-${n}">Open the three practice problems →</a></p>
+  ${n < 40 ? `<p><a href="#lesson-${n+1}">Next lesson →</a></p>` : '<p><a href="#roadmap">Review the roadmap →</a></p>'}`;
+  document.getElementById('trydemo').onclick = () => {
+    document.getElementById('demo').hidden = false;
+    document.getElementById('democode').value = item.code;
+    document.getElementById('trydemo').hidden = true;
+  };
+  document.getElementById('demorun').onclick = async () => {
+    const btn = document.getElementById('demorun'), out = document.getElementById('demoout');
+    btn.disabled = true; out.textContent = 'Running…';
+    try { const r = await runPython(document.getElementById('democode').value, document.getElementById('demoin').value); out.textContent = r.err || r.out || '(No output)'; }
+    catch(e) { out.textContent = String(e); } finally { btn.disabled = false; }
+  };
+}
+function level(n) {
+  const qs = QUESTIONS.filter(q => q.level === n);
+  const types = [...new Set(qs.map(q => q.type))];
+  app.innerHTML = `<h1>Day ${n}</h1><p><a class="card" href="#lesson-${n}">Read the lesson first →</a></p>` + (types.map(t => `<h2>${esc(t)}</h2><p>${esc(COURSE[n-1]?.concept || '')}</p>` +
+    qs.filter(q => q.type === t).map(q => `<div class="row"><a href="#q-${q.id}">${solved().includes(q.id) ? '✅' : '⬜'} ${esc(q.title)}</a>
+    <span class="dim">${q.difficulty}, ${q.companies.join(', ')}</span></div>`).join('')).join('')
+    || '<p>No questions here yet. Add some in <code>questions.js</code>.</p>');
+}
+
+function learn() {
+  app.innerHTML = `<h1>Learn DSA</h1>
+  <p><b>Data structure</b> means how you keep things. <b>Algorithm</b> means the steps to solve a problem.</p>
+  <h2>Big O: how work grows when input grows</h2>
+  <table><tr><th>Big O</th><th>Meaning</th><th>Example</th></tr>
+  <tr><td>O(1)</td><td>Same work always</td><td>Open box number 5</td></tr>
+  <tr><td>O(log n)</td><td>Halve each step</td><td>Binary search</td></tr>
+  <tr><td>O(n)</td><td>Check each once</td><td>Find the biggest</td></tr>
+  <tr><td>O(n log n)</td><td>Good sorting</td><td>Merge sort</td></tr>
+  <tr><td>O(n²)</td><td>Every pair</td><td>Bubble sort</td></tr></table>
+  <h2>Course lessons</h2>` + Object.keys(LESSONS).map((k,i) => `<p><a href="#lesson-${i+1}">Day ${i+1}: ${esc(k)}</a></p>`).join('') +
+  `<pre>Array:  [3][8][1][9]
+Stack:  push -> | 9 | -> pop
+              | 1 |
+Window: a b [c d e] f  -></pre>`;
+}
+
+// ---------- Running code ----------
+const WORKER = `importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+const ready = loadPyodide();
+onmessage = async e => {
+  const py = await ready;
+  postMessage({ready: true});
+  py.globals.set('CODE', e.data.code); py.globals.set('INPUT', e.data.input);
+  try {
+    const out = py.runPython(\`import sys, io
+sys.stdin = io.StringIO(INPUT); sys.stdout = io.StringIO()
+exec(CODE, {})
+sys.stdout.getvalue()\`);
+    postMessage({out});
+  } catch (err) { postMessage({err: String(err)}); }
+};`;
+let worker = null;
+function runPython(code, input) {
+  return new Promise(res => {
+    worker ||= new Worker(URL.createObjectURL(new Blob([WORKER], {type: 'text/javascript'})));
+    let timer = setTimeout(() => stop('Python did not load. Check your internet.'), 60000);
+    const finish = r => { clearTimeout(timer); res(r); };
+    const stop = msg => { worker.terminate(); worker = null; finish({err: msg}); };
+    worker.onerror = () => stop('Python could not start.');
+    worker.onmessage = e => {
+      if (e.data.ready) { clearTimeout(timer); timer = setTimeout(() => stop('Time limit exceeded (5 s)'), 5000); }
+      else finish(e.data);
+    };
+    worker.postMessage({code, input});
+  });
+}
+async function runCpp(code, input) {
+  try {
+    const r = await fetch('https://wandbox.org/api/compile.json', {method: 'POST',
+      body: JSON.stringify({compiler: 'gcc-head', code, stdin: input})});
+    if (!r.ok) throw new Error('server said ' + r.status);
+    const d = await r.json();
+    if (d.status !== '0') return {err: d.compiler_error || d.program_error || 'Run failed'};
+    return {out: d.program_output || ''};
+  } catch (e) { return {err: 'C++ service not reachable: ' + e.message}; }
+}
+
+function problem(q) {
+  app.innerHTML = `<p><a href="#level-${q.level}">Back to Day ${q.level}</a></p><div class="split"><section>
+  <h2>${esc(q.title)}</h2><p class="dim">${q.difficulty}, ${esc(q.type)}, ${q.companies.join(', ')}</p>
+  <p>${esc(q.text)}</p><h4>Input</h4><pre>${esc(q.format)}</pre><h4>Example</h4><p>${esc(q.explain)}</p>
+  <pre>Input:\n${esc(q.tests[0][0])}\nOutput:\n${esc(q.tests[0][1])}</pre>
+  ${q.hints.map((h, i) => `<details><summary>Hint ${i + 1}</summary>${esc(h)}</details>`).join('')}
+  <details><summary>Full solution</summary><p>${esc(q.solution)}</p><h4>Python</h4><pre>${esc(q.py)}</pre></details>
+  </section><section>
+  <select id="lang" aria-label="Language"><option value="py">Python 3</option></select>
+  <div id="editor"></div>
+  <button id="run">Run sample tests</button> <button id="submit">Submit solution</button>
+  <div id="out" aria-live="polite"></div></section></div>`;
+
+  const $ = id => document.getElementById(id);
+  const box = $('editor'), lang = $('lang');
+  let cur = lang.value = 'py';
+  const code = () => load(q.id + cur, q[cur + 'Start']);
+  box.innerHTML = '<textarea aria-label="Code" spellcheck="false"></textarea>';
+  let area = box.firstChild; area.value = code();
+  area.oninput = () => save(q.id + cur, area.value);
+  let mine = null;
+  const getCode = () => mine ? mine.getValue() : area.value;
+
+  if (window.require) {
+    require.config({paths: {vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs'}});
+    require(['vs/editor/editor.main'], () => {
+      if (!box.isConnected) return;
+      const text = area.value; box.innerHTML = '';
+      mine = editor = monaco.editor.create(box, {value: text, language: cur === 'py' ? 'python' : 'cpp',
+        theme: 'vs-dark', minimap: {enabled: false}, automaticLayout: true});
+      mine.onDidChangeModelContent(() => save(q.id + cur, mine.getValue()));
+    });
+  }
+  lang.onchange = () => {
+    const next = code; cur = lang.value; save('lang', cur);
+    const text = next();
+    if (mine) { monaco.editor.setModelLanguage(mine.getModel(), cur === 'py' ? 'python' : 'cpp'); mine.setValue(text); }
+    else area.value = text;
+  };
+
+  async function judge(all) {
+    const buttons = [$('run'), $('submit')], out = $('out');
+    buttons.forEach(b => b.disabled = true);
+    const tests = all ? q.tests : q.tests.slice(0, 2);
+    const src = getCode(), run = cur === 'py' ? runPython : runCpp;
+    out.innerHTML = '<p class="dim">Running… the first Python run takes a little longer.</p>';
+    let passed = 0, html = '';
+    for (const [i, [input, want]] of tests.entries()) {
+      const t = performance.now(), r = await run(src, input);
+      const got = (r.out || '').trim(), ok = !r.err && got === want;
+      if (ok) passed++;
+      html += `<p class="${ok ? 'ok' : 'bad'}">Test ${i + 1}: ${ok ? 'passed' : 'failed'} (${Math.round(performance.now() - t)} ms)</p>`;
+      if (i < 2 || !ok) html += `<pre>Input:\n${esc(input)}\nExpected: ${esc(want)}\nYours: ${esc(r.err || got)}</pre>`;
+      if (r.err) break;
+    }
+    const win = passed === tests.length;
+    if (win && all && !solved().includes(q.id)) save('solved', JSON.stringify([...solved(), q.id]));
+    out.innerHTML = `<h3 class="${win ? 'ok' : 'bad'}">${passed}/${tests.length} passed${win && all ? '. Solved!' : ''}</h3>` + html;
+    buttons.forEach(b => b.disabled = false);
+  }
+  $('run').onclick = () => judge(false);
+  $('submit').onclick = () => judge(true);
+}
+
+function route() {
+  editor?.dispose(); editor = null;
+  const h = location.hash.slice(1);
+  const q = QUESTIONS.find(x => 'q-' + x.id === h);
+  if (q) problem(q);
+  else if (h.startsWith('lesson-')) lesson(Number(h.slice(7)));
+  else if (h.startsWith('level-')) level(Number(h.slice(6)));
+  else if (h === 'learn') learn();
+  else if (h === 'start') start();
+  else roadmap();
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
